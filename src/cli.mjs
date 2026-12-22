@@ -14,7 +14,7 @@ const input = createInterface({
     output: process.stdout
 })
 
-try {
+function showCatalog() {
     const devices = listDevices()
 
     console.log('№  Номер  Название             Доступность  Состояние')
@@ -27,9 +27,13 @@ try {
         )
     })
 
-    let selected
-
     input.setPrompt('Строка каталога > ')
+    return devices
+}
+
+try {
+    let devices = showCatalog()
+    let selected
     input.prompt()
 
     for await (const line of input) {
@@ -50,13 +54,16 @@ try {
             }
 
             console.log(messages[result.error])
-            if (result.error !== 'EMPTY_CODE') break
+            if (result.error !== 'EMPTY_CODE') {
+                selected = undefined
+                devices = showCatalog()
+            }
         }
 
         input.prompt()
     }
-} catch (error) {
-    console.error('Ошибка работы с журналом', error.message)
+} catch {
+    console.error('Ошибка работы с журналом. Проверьте формат файла и права доступа.')
     process.exitCode = 1
 } finally {
     input.close()
