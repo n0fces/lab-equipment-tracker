@@ -1,0 +1,55 @@
+---
+config:
+    theme: neutral
+    fontFamily: Times New Roman
+    themeVariables:
+        actorBorder: "#222222"
+        actorBkg: "#f1f2f3"
+        actorLineColor: "#777777"
+        labelBoxBorderColor: "#444444"
+        labelBoxBkgColor: "#f1f2f3"
+    themeCSS: >
+        text, tspan {paint-order: stroke; stroke: white;
+        stroke-width: 3px; stroke-linejoin: round;}
+        .actor-line {stroke-dasharray: 6 4; stroke-width: 1px;}
+    sequence:
+        mirrorActors: false
+        actorMargin: 26
+        width: 130
+        height: 38
+        diagramMarginX: 8
+        boxMargin: 9
+        boxTextMargin: 7
+        messageMargin: 13
+        actorFontSize: 18
+        messageFontSize: 18
+---
+sequenceDiagram
+    actor L as Лаборант
+    participant C as Консоль
+    participant S as Сервис выдачи
+    participant J as Хранилище
+    L->>C: Строка каталога и код
+    C->>S: issue(no, code)
+    break Код пуст после trim()
+        S-->>C: EMPTY_CODE
+        C-->>L: Введите код студента
+    end
+    S->>J: readLoans()
+    J-->>S: Записи журнала
+    S->>S: inspect(no, loans)
+    alt Есть открытая выдача
+        S-->>C: BUSY
+        C-->>L: Устройство уже выдано
+    else Свободен, неисправен
+        S-->>C: FAULT
+        C-->>L: Устройство неисправно
+    else Свободен, нет отметки
+        S-->>C: NO_MARK
+        C-->>L: Состояние устройства не указано
+    else Свободен и исправен
+        S->>J: saveLoans([...loans, loan])
+        J-->>S: Запись сохранена
+        S-->>C: id, no, student, status
+        C-->>L: Выдача оформлена
+    end
