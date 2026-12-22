@@ -1,5 +1,5 @@
 import { readLoans, saveLoans } from './journal.mjs'
-import { catalog } from './catalog.mjs'
+import { catalog, findDevice } from './catalog.mjs'
 import { check } from './rules.mjs'
 
 export function listDevices() {
@@ -7,9 +7,7 @@ export function listDevices() {
 }
 
 function inspect(no, loans) {
-    const device = catalog(loans).find(item => item.no === no)
-
-    return check(device)
+    return check(findDevice(no, loans))
 }
 
 export function checkDevice(no) {
