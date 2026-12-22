@@ -62,8 +62,8 @@ try {
 
         input.prompt()
     }
-} catch (error) {
-    console.error('Ошибка работы с журналом', error.message)
+} catch {
+    console.error('Ошибка работы с журналом. Проверьте формат файла и права доступа.')
     process.exitCode = 1
 } finally {
     input.close()
