@@ -18,6 +18,7 @@ const busy = 'Устройство уже выдано'
 const fault = 'Устройство неисправно'
 const missing = 'Состояние устройства не указано'
 const retry = 'Введите код студента\nЛ-101, код студента > '
+const catalogPrompt = 'Строка каталога > '
 
 function session(t, { condition, loans } = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'uc-01-'))
@@ -66,11 +67,11 @@ test('TC-01. Выдача после закрытой записи', t => {
 })
 
 test('TC-02. У Л-102 открыта выдача', t => {
-    session(t)(['2', 'С-024'], busy)
+    session(t)(['2', 'С-024'], busy, catalogPrompt)
 })
 
 test('TC-03. Л-103 неисправен', t => {
-    session(t)(['3', 'С-024'], fault)
+    session(t)(['3', 'С-024'], fault, catalogPrompt)
 })
 
 test('TC-04. Пустой код', t => {
@@ -120,5 +121,5 @@ test('TC-11. Восстановление каталога и журнала', t
 test('TC-12. Выбор Л-102 после отказа по Л-101 в том же сеансе', t => {
     const run = session(t, { condition: '' })
     run(['1', 'С-024', '2', 'С-024'],
-        missing, 'Строка каталога > ', 'Л-102, код студента > ', busy)
+        missing, catalogPrompt, 'Л-102, код студента > ', busy, catalogPrompt)
 })
